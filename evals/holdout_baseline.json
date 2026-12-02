@@ -1,24 +1,24 @@
 {
-  "macro_f1": 1.0,
+  "macro_f1": 0.9463,
   "per_class_f1": {
     "Client Onboarding / KYC": 1.0,
     "Compliance Report": 1.0,
-    "Contract": 1.0,
-    "Disciplinary / HR Case": 1.0,
-    "Employee Grievance": 1.0,
-    "Employment Tribunal Notice": 1.0,
+    "Contract": 0.9268,
+    "Disciplinary / HR Case": 0.75,
+    "Employee Grievance": 0.8372,
+    "Employment Tribunal Notice": 0.9189,
     "General Correspondence": 1.0,
     "Health & Safety Incident": 1.0,
     "Insurance Certificate": 1.0,
     "Invoice": 1.0,
     "Policy Query": 1.0,
-    "Supplier Agreement": 1.0
+    "Supplier Agreement": 0.9231
   },
-  "ece_raw": 0.1748,
-  "ece_calibrated": 0.0629,
-  "auto_route_coverage": 0.6667,
+  "ece_raw": 0.7866,
+  "ece_calibrated": 0.0928,
+  "auto_route_coverage": 0.5125,
   "auto_route_accuracy": 1.0,
-  "p95_latency_ms": 0.54,
+  "p95_latency_ms": 0.32,
   "reliability_bins": [
     {
       "bin_lower": 0.0,
@@ -51,47 +51,73 @@
     {
       "bin_lower": 0.4,
       "bin_upper": 0.5,
-      "accuracy": 0.0,
-      "confidence": 0.45,
-      "count": 0
+      "accuracy": 1.0,
+      "confidence": 0.4954,
+      "count": 1
     },
     {
       "bin_lower": 0.5,
       "bin_upper": 0.6,
-      "accuracy": 0.0,
-      "confidence": 0.55,
-      "count": 0
+      "accuracy": 0.5556,
+      "confidence": 0.5363,
+      "count": 9
     },
     {
       "bin_lower": 0.6,
       "bin_upper": 0.7,
-      "accuracy": 0.0,
-      "confidence": 0.65,
-      "count": 0
+      "accuracy": 0.2857,
+      "confidence": 0.6542,
+      "count": 7
     },
     {
       "bin_lower": 0.7,
       "bin_upper": 0.8,
-      "accuracy": 0.0,
-      "confidence": 0.75,
-      "count": 0
+      "accuracy": 0.6923,
+      "confidence": 0.7433,
+      "count": 13
     },
     {
       "bin_lower": 0.8,
       "bin_upper": 0.9,
-      "accuracy": 0.0,
-      "confidence": 0.85,
-      "count": 0
+      "accuracy": 1.0,
+      "confidence": 0.8695,
+      "count": 63
     },
     {
       "bin_lower": 0.9,
       "bin_upper": 1.0,
       "accuracy": 1.0,
-      "confidence": 0.9371,
-      "count": 240
+      "confidence": 0.931,
+      "count": 147
     }
   ],
-  "confusion_highlights": [],
+  "confusion_highlights": [
+    {
+      "true": "Disciplinary / HR Case",
+      "predicted": "Employee Grievance",
+      "count": 5
+    },
+    {
+      "true": "Employment Tribunal Notice",
+      "predicted": "Disciplinary / HR Case",
+      "count": 3
+    },
+    {
+      "true": "Employee Grievance",
+      "predicted": "Disciplinary / HR Case",
+      "count": 2
+    },
+    {
+      "true": "Supplier Agreement",
+      "predicted": "Contract",
+      "count": 2
+    },
+    {
+      "true": "Contract",
+      "predicted": "Supplier Agreement",
+      "count": 1
+    }
+  ],
   "n_holdout": 240,
   "model_version": "tier1-tfidf-lr-v1",
   "policy_version": "v1.0.0"

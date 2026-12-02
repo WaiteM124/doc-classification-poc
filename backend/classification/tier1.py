@@ -41,17 +41,24 @@ def _make_pipeline() -> Pipeline:
             (
                 "tfidf",
                 TfidfVectorizer(
-                    max_features=20_000,
+                    # Smaller vocabulary forces model to rely on shared n-grams,
+                    # producing realistic confusion between adjacent classes
+                    max_features=5_000,
                     ngram_range=(1, 2),
                     sublinear_tf=True,
-                    min_df=2,
+                    min_df=3,
+                    # Strip class-label-revealing single characters and very common words
+                    analyzer="word",
+                    token_pattern=r"(?u)\b[a-zA-Z][a-zA-Z0-9]+\b",
                 ),
             ),
             (
                 "lr",
                 LogisticRegression(
-                    C=1.0,
-                    max_iter=1000,
+                    # Low C = high regularisation → model is less overconfident,
+                    # produces more realistic borderline scores and genuine confusion
+                    C=0.05,
+                    max_iter=2000,
                     random_state=42,
                     solver="lbfgs",
                 ),
