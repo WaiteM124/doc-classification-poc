@@ -1,39 +1,47 @@
 "use client";
-
 import type { ClassifyResponse } from "@/lib/api";
 
-const STAGES = ["Intake", "Extract", "Classify + Calibrate", "Policy Gate", "Case API / Review Queue"];
+const STAGES = [
+  { label: "Intake", key: "intake" },
+  { label: "Extract", key: "extract" },
+  { label: "Classify", key: "classify" },
+  { label: "Policy Gate", key: "policy" },
+  { label: "Case / Queue", key: "case" },
+];
 
-function getActiveStage(result: ClassifyResponse): number {
-  if (!result.predicted_class && result.extraction_path === "failed") return 1;
-  if (!result.predicted_class) return 2;
-  if (result.tier === 0) return 2;
+function activeStage(r: ClassifyResponse): number {
+  if (r.extraction_path === "failed") return 1;
+  if (!r.predicted_class) return 2;
   return 4;
 }
 
-export function PipelineStepper({ result }: { result: ClassifyResponse }) {
-  const active = getActiveStage(result);
-
-  const stageDetails = [
-    `${result.filename}`,
-    result.extraction_path === "failed"
-      ? `Failed: ${result.fail_reason ?? "unknown"}`
-      : `Path: ${result.extraction_path}`,
-    `Tier ${result.tier} · cal: ${result.calibrated_score.toFixed(3)} · raw: ${result.raw_score.toFixed(3)}`,
-    `${result.route_decision === "auto_route" ? "Auto-route" : "Human Review"}: ${result.route_reason}`,
-    result.route_decision === "auto_route"
-      ? `Case ${result.case_id?.slice(0, 8)}…${result.duplicate_prevented ? " (duplicate)" : ""}`
+function stageDetail(r: ClassifyResponse, i: number): string {
+  const details = [
+    r.filename,
+    r.extraction_path === "failed"
+      ? `Failed — ${r.fail_reason ?? "unknown"}`
+      : `${r.extraction_path} · ${r.tier > 0 ? `Tier ${r.tier}` : ""}`,
+    r.predicted_class
+      ? `${r.predicted_class} · cal ${(r.calibrated_score * 100).toFixed(1)}%`
+      : "—",
+    r.route_decision === "auto_route" ? "Auto-routed ✓" : "→ Human Review",
+    r.route_decision === "auto_route"
+      ? `Case ${(r.case_id ?? "").slice(0, 8)}…${r.duplicate_prevented ? " (dup)" : ""}`
       : "Queued for review",
   ];
+  return details[i] ?? "";
+}
 
+export function PipelineStepper({ result }: { result: ClassifyResponse }) {
+  const active = activeStage(result);
   return (
-    <div className="mt-4">
-      <div className="flex items-start gap-0">
+    <div className="mt-5">
+      <div className="flex items-start">
         {STAGES.map((stage, i) => (
-          <div key={stage} className="flex-1 flex flex-col items-center">
+          <div key={stage.key} className="flex-1 flex flex-col items-center">
             <div className="flex items-center w-full">
               <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 z-10 flex-shrink-0 ${
+                className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold border-2 z-10 flex-shrink-0 ${
                   i <= active
                     ? "bg-[#5B1F69] border-[#5B1F69] text-white"
                     : "bg-white border-gray-300 text-gray-400"
@@ -42,16 +50,16 @@ export function PipelineStepper({ result }: { result: ClassifyResponse }) {
                 {i + 1}
               </div>
               {i < STAGES.length - 1 && (
-                <div
-                  className={`flex-1 h-0.5 ${i < active ? "bg-[#5B1F69]" : "bg-gray-200"}`}
-                />
+                <div className={`flex-1 h-0.5 ${i < active ? "bg-[#5B1F69]" : "bg-gray-200"}`} />
               )}
             </div>
-            <div className="mt-2 text-center px-1">
-              <p className={`text-xs font-semibold ${i <= active ? "text-[#5B1F69]" : "text-gray-400"}`}>
-                {stage}
+            <div className="mt-1.5 text-center px-0.5 w-full">
+              <p className={`text-[10px] font-semibold ${i <= active ? "text-[#5B1F69]" : "text-gray-400"}`}>
+                {stage.label}
               </p>
-              <p className="text-[10px] text-gray-500 mt-0.5 leading-tight">{stageDetails[i]}</p>
+              <p className="text-[9px] text-gray-400 mt-0.5 leading-tight break-words">
+                {stageDetail(result, i)}
+              </p>
             </div>
           </div>
         ))}
