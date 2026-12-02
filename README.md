@@ -1,80 +1,144 @@
-# AI project template
+# Document Classification POC
 
-A GitHub template with Miles Waite's engineering standards for new projects. Every repository created from it starts with agent and contributor docs, Cursor rules, security and lint CI, an offline eval gate, observability defaults, packaging, and a minimal Python skeleton that is already green.
+A production-grade proof of concept that automatically classifies business documents into 12 categories using a tiered calibrated ML pipeline with per-class policy gating, idempotent case management, and a human review queue.
 
-## Create a new project from this template
+**Live demo:** https://doc-classification-poc.vercel.app
 
-**In the browser:** open this repository on GitHub and click **Use this template** → **Create a new repository**. Choose a name and visibility, then create it.
+All documents and training data are 100% synthetic. No real client names, no PII, no confidential references anywhere in the codebase.
 
-**With the GitHub CLI:**
+---
+
+## Actual holdout eval metrics
+
+Measured on the locked 240-document synthetic holdout split (never trained or tuned on):
+
+| Metric | Value |
+|---|---|
+| Macro F1 | **0.9463** |
+| ECE (raw, uncalibrated) | 0.7866 |
+| ECE (calibrated, Platt) | **0.0928** — 8.5× improvement |
+| Auto-route coverage | 51.3% |
+| Auto-routed accuracy | **100%** (fail-closed thresholds working) |
+| Holdout corpus | 240 documents, 20 per class |
+
+Top confusion pairs (expected, by design):
+- `Disciplinary / HR Case` → `Employee Grievance` (5 docs)
+- `Employment Tribunal Notice` → `Disciplinary / HR Case` (3 docs)
+- `Supplier Agreement` → `Contract` (2 docs)
+
+---
+
+## Architecture overview
+
+### 12 document categories
+
+`Contract`, `Invoice`, `Employee Grievance`, `Policy Query`, `Compliance Report`, `Health & Safety Incident`, `Disciplinary / HR Case`, `Employment Tribunal Notice`, `Client Onboarding / KYC`, `Insurance Certificate`, `Supplier Agreement`, `General Correspondence`
+
+### Tiered classification pipeline
+
+**Tier 1 (fast local):** TF-IDF + Logistic Regression trained on 720 synthetic documents, with Platt calibration fit exclusively on the locked 240-document validation split. Stores both raw and calibrated probabilities.
+
+**Tier 2 (LLM escalation):** Clean adapter interface (Amazon Bedrock + direct Anthropic API + deterministic offline mock). Triggered only when Tier-1 calibrated confidence falls below the class-specific policy threshold. Returns predicted class, top-2 alternatives, and a concise rationale.
+
+**Per-class policy thresholds (fail-closed):**
+- High-risk (≥ 0.95): `Employee Grievance`, `Compliance Report`, `Employment Tribunal Notice`, `Disciplinary / HR Case`
+- Standard (≥ 0.90): `Contract`, `Health & Safety Incident`, `Client Onboarding / KYC`, `Insurance Certificate`, `Supplier Agreement`
+- Lower-risk (≥ 0.85): `Invoice`, `Policy Query`, `General Correspondence`
+
+Missing policy config or score below threshold always routes to Human Review — never auto-routed.
+
+### Idempotent case management
+
+Idempotency key: `sha256(file_bytes) + ":" + policy_version`. Replaying the same document returns `duplicate_prevented: true` with the original `case_id` — no duplicate write.
+
+---
+
+## Deployment
+
+### Vercel (self-contained, no external backend needed)
+
+The app runs entirely from Next.js Route Handlers — no separate backend service or `NEXT_PUBLIC_API_URL` required. Opening the Vercel preview URL works immediately with no configuration.
+
+**Route Handlers inside `frontend/app/api/`:**
+- `POST /api/classify` — single-file upload
+- `POST /api/classify/batch` — up to 50 files or synthetic burst simulation
+- `GET /api/cases` — list case records
+- `GET /api/review-queue` — pending review items
+- `POST /api/review-queue/[id]/decide` — confirm or correct a prediction
+- `GET /api/review-queue/verified` — verified label store
+- `GET /api/evals` — locked holdout metrics (from `public/holdout_baseline.json`)
+- `POST /api/evals/simulate-thresholds` — recompute coverage/accuracy for custom thresholds
+
+The TypeScript classifier (`frontend/lib/classifier.ts`) loads `model_weights.json` from `frontend/public/` and runs TF-IDF + LR inference with temperature-scaled Platt approximation natively in Node.js.
+
+**Vercel project settings:** Root Directory = `frontend`.
+
+### Local development
 
 ```bash
-gh repo create NAME --template WaiteM124/ai-project-template --public --clone
-cd NAME
+# Python dependencies
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+
+# Generate corpus, train model, run holdout eval (once)
+python scripts/generate_corpus.py
+
+# Backend (Python FastAPI — still works for local dev)
+uvicorn backend.main:app --reload --port 8000
+
+# Frontend (Next.js — same-origin /api/* routes, no backend URL needed)
+cd frontend && npm install && npm run dev
+# Open http://localhost:3000
+
+# Tests
+pytest -q
+
+# Eval gate
+python evals/run_offline.py
+
+# Frontend typecheck + production build
+cd frontend && npm run build
 ```
 
-Use `--private` instead of `--public` if the new project should not be public.
+Set `NEXT_PUBLIC_API_URL=http://localhost:8000` only if you want the frontend to call the Python backend instead of its own Route Handlers.
 
-## First steps after creating a repository
+---
 
-1. Fill in the placeholders in `AGENTS.md`, starting with `<PROJECT_PURPOSE>`, and rename the package in `pyproject.toml` if you do not want `ai-project`. Fill in `docs/threat-model.md` for the new project.
-2. Apply a **ruleset on the default branch** (`main`): require a pull request, require the `lint-and-test` and `eval-gate` status checks (add CodeQL, pip-audit, and Terraform once they have a successful run), and block force pushes.
-3. Enable **secret scanning** and **push protection** in the repository's security settings.
-4. Copy `.env.example` to `.env`, keep `APP_ENV=local`, and install tools:
+## Repository layout
 
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate
-   make install
-   make lint && make typecheck && make test && make eval
-   ```
-
-5. When you add real model or metric logic, replace the example cases in `evals/datasets/` and update `evals/baseline.json`. Keep this gate deterministic and offline. Live or keyed evals should be manual dispatch only.
-6. If you do not need AWS infrastructure, delete `infra/terraform/` and `.github/workflows/terraform.yml`. If you do, replace the backend placeholders and pass `budget_alert_email` from an uncommitted tfvars file or from CI.
-7. After creating the repo, update the security advisory URL in `.github/ISSUE_TEMPLATE/config.yml` if it still points at this template.
-
-GitHub does not copy branch rulesets, secret scanning, or push protection from a template automatically, so steps 2 and 3 are done by hand on each new repository.
-
-## Releases
-
-Record notable changes in `CHANGELOG.md`. Pushing a tag that matches `v*` (for example `git tag v0.2.0 && git push origin v0.2.0`) creates a GitHub Release with generated notes. Do not tag a release without Miles's go-ahead.
-
-## What is included
-
-| Path | Purpose |
+| Path | Role |
 |---|---|
-| `AGENTS.md` | Project purpose, non-negotiable principles, layout, and how to run and test |
-| `.cursor/rules/` | Core, Python, Terraform, and frontend Cursor rules |
-| `.github/pull_request_template.md` | Summary, changes, tests, principles checklist, no-secrets check |
-| `.github/CODEOWNERS` | Default reviewer (`@WaiteM124`) |
-| `.github/ISSUE_TEMPLATE/` | Bug report, feature request, and security contact link |
-| `CONTRIBUTING.md` | Branch naming, PR flow, local checks |
-| `CHANGELOG.md` | Keep a Changelog file |
-| `.github/dependabot.yml` | Weekly pip and GitHub Actions updates (npm is included, commented out) |
-| `docs/decisions/` | ADR index, ADR template, ADR-001 (use this template), ADR-002 (platform defaults) |
-| `docs/threat-model.md` | Threat-model template (assets, boundaries, injection, leakage, secrets, cost) |
-| `.pre-commit-config.yaml` | Ruff lint + format, gitleaks, and standard file hooks |
-| `.github/workflows/lint-and-test.yml` | Ruff, mypy, and pytest via Make on every pull request and push to `main` |
-| `.github/workflows/eval-gate.yml` | Deterministic offline eval against `evals/baseline.json`; fails on regression |
-| `.github/workflows/codeql.yml` | CodeQL analysis for Python |
-| `.github/workflows/security.yml` | pip-audit of installed dependencies |
-| `.github/workflows/terraform.yml` | `terraform fmt` and `validate` when `infra/**` changes |
-| `.github/workflows/release.yml` | Tag-triggered GitHub Release (`v*`) |
-| `src/app/`, `tests/`, `evals/` | Python skeleton, fail-closed settings, observability, and eval datasets |
-| `config/models.yaml` | Model ids and generation parameters per environment, loaded by code |
-| `prompts/` | Versioned prompt files |
-| `infra/terraform/` | Optional AWS skeleton (S3 state placeholders, default tags, budget alarm) |
-| `Dockerfile`, `.dockerignore`, `Makefile` | Multi-stage non-root image and common developer targets |
-| `.devcontainer/devcontainer.json` | Python 3.12 devcontainer that installs dev deps and pre-commit |
-| `.env.example` | Placeholder-only environment variables that match `src/app/settings.py` |
-| `.gitignore`, `SECURITY.md`, `LICENSE` | Ignore rules, vulnerability reporting, MIT licence |
+| `backend/` | Python pipeline: extraction router, Tier-1/2 classifiers, policy engine, FastAPI routes |
+| `frontend/` | Next.js 14 app with TypeScript Route Handlers and Tailwind v4 UI |
+| `frontend/public/` | `model_weights.json`, `holdout_baseline.json`, `holdout_predictions.json` |
+| `scripts/generate_corpus.py` | Deterministic 1,200-doc corpus generator, model trainer, eval runner |
+| `backend/models/` | Committed TF-IDF + LR artefacts (~3 MB) |
+| `evals/` | Offline eval harness, baseline JSON, predictions JSON |
+| `corpus/` | Generated at runtime — not committed (`.gitignore`) |
+| `docs/decisions/` | ADR-001–004 |
+| `tests/` | 37 unit + integration tests (extraction, policy, idempotency, review queue, PII redaction) |
 
-## Working rules, in practice
+---
 
-- Branch from `main`, open a pull request, and wait for CI to go green. Do not push straight to `main`.
-- Never commit secrets or real account IDs. Never invent metrics. Never use client code or data.
-- The process fails closed without `APP_ENV`. Langfuse tracing no-ops when keys are absent and never logs key values.
-- The initial commit that created this template repository itself was pushed directly to `main` because the repo was new and empty. That exception does not apply afterwards, and it does not apply to repositories created from the template.
+## CI
+
+| Workflow | What it does |
+|---|---|
+| `lint-and-test` | ruff, mypy, pytest, frontend `npm run build` |
+| `eval-gate` | Generates corpus, trains model, runs locked holdout eval, fails on regression |
+| `codeql` | CodeQL Python analysis |
+| `security` | pip-audit |
+
+---
+
+## ADRs
+
+- [ADR-001](docs/decisions/ADR-001-use-ai-project-template.md) — use the ai-project-template standards
+- [ADR-002](docs/decisions/ADR-002-template-platform-defaults.md) — platform defaults
+- [ADR-003](docs/decisions/ADR-003-tiered-calibrated-classification.md) — tiered calibrated classification
+- [ADR-004](docs/decisions/ADR-004-vercel-deployable-architecture.md) — Vercel-deployable architecture
+
+---
 
 ## Licence
 

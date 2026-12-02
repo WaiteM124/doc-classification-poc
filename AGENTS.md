@@ -2,8 +2,7 @@
 
 Single source of truth for humans and AI agents (including Cursor) working in this repository.
 
-**Product:** `<PROJECT_PURPOSE>`
-<!-- Replace the placeholder above with one short paragraph: what this project is and who it is for. -->
+**Product:** Document Classification Proof of Concept — a production-grade AI pipeline that automatically classifies business documents (contracts, invoices, HR cases, compliance reports, and eight other categories) using a tiered local + LLM classifier with calibrated confidence, per-class policy gating, idempotent case management, and a human review queue. Built for internal evaluation and executive demonstration; all corpora are 100 % synthetic.
 
 **Owner:** Miles Waite
 
