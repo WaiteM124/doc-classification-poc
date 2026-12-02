@@ -28,12 +28,15 @@ class Settings(BaseSettings):
     app_env: Environment
     log_level: str = "INFO"
     llm_api_key: SecretStr | None = None
+    llm_provider: str = "offline"
+    ocr_provider: str = "offline"
     langfuse_public_key: SecretStr | None = None
     langfuse_secret_key: SecretStr | None = None
     langfuse_host: str | None = None
     aws_region: str | None = None
     aws_account_id: str | None = Field(default=None, description="Use <ACCOUNT_ID> in examples.")
     database_url: SecretStr | None = None
+    next_public_api_url: str = ""
 
     @field_validator(
         "llm_api_key",

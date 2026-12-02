@@ -93,3 +93,13 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+
+# Frontend
+frontend/.next/
+frontend/node_modules/
+
+# Never commit .env with real values
+.env
+
+# Corpus (generated — large; commit only baseline JSON)
+corpus/

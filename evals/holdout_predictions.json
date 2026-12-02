@@ -1,0 +1,1202 @@
+[
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.9395543632177124
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.9385604238353933
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.938806113339532
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.9376092076697841
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.9384004718639194
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.9385651253918104
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.9376108765887906
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.9388077594205818
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.9378195369817286
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.9375481932568706
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.9366693775294543
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.9368014610312109
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.937811347241448
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.9374644106025624
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.9368853442075655
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.9384040194925317
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.938388431502171
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.9380259369948452
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.9380694532187759
+  },
+  {
+    "true_class": "Contract",
+    "predicted_class": "Contract",
+    "calibrated_score": 0.9376201585303013
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9354316958594804
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9314524822676107
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.936553661778144
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9369629545524762
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9376311102919688
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9366189428853098
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9345387837599753
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9367609972396949
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9323745170242634
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9316775774905098
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9346775087097301
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9365486300046431
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9332267247508866
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9363533194706462
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9330944167211379
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9380765309053363
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9335556018693513
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9353038245123584
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9362560076465775
+  },
+  {
+    "true_class": "Invoice",
+    "predicted_class": "Invoice",
+    "calibrated_score": 0.9344056057478459
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9303366764495896
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9396103801373329
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9329063064748533
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9330293314563592
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.940270575020801
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9314225010267908
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9376652292663401
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9324301915287496
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9380961225402198
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9398172396637652
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9346774315376294
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9388955253195881
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9382645528129986
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9402850005917097
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9311979291760177
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9399201022572417
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9303384998218316
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9304881289614212
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.9320934373764196
+  },
+  {
+    "true_class": "Employee Grievance",
+    "predicted_class": "Employee Grievance",
+    "calibrated_score": 0.937034302028966
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9397341119741178
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9376280900187
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9376974442838414
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9412975653701237
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9356321259873562
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9360419794358114
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9367235631214429
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9355835269068272
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9398459245940927
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9370508065279868
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9372683783040037
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.935258032387325
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9378402907105802
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9389973927926432
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9387437515669532
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9405648497738299
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9377060436748659
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9403687740226385
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9423512394770059
+  },
+  {
+    "true_class": "Policy Query",
+    "predicted_class": "Policy Query",
+    "calibrated_score": 0.9361655048733658
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.9382391517437074
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.9365276718601183
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.9397974979724992
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.9391769438700942
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.9401199283963668
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.9348099603790949
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.9426868927734701
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.9335831210780441
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.9407141457973014
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.938100358303549
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.9391685560163762
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.9359178927904546
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.9413756378317306
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.9384661889256094
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.9363729389777362
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.9356158553867908
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.940189677490137
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.940247105650419
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.9382142269241026
+  },
+  {
+    "true_class": "Compliance Report",
+    "predicted_class": "Compliance Report",
+    "calibrated_score": 0.9345493654021022
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9403672342111691
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9375494966946842
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9376611620993842
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9367178958202864
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9365296951100612
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9365620871950074
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9373036518159845
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9372557224877157
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9364587919752345
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9410229695769903
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9370340303645911
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9372445657806405
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9391064659314956
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9381641973471044
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9404324479845695
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9401078176763651
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9362801700401627
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.937605209548113
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9384556020834658
+  },
+  {
+    "true_class": "Health & Safety Incident",
+    "predicted_class": "Health & Safety Incident",
+    "calibrated_score": 0.9382983085206771
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.939739419632477
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9352578902846442
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9352685664315334
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9360738452063513
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9347567833027677
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9410897071689843
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9347533527985181
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9409893259429405
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9402995677042452
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9363207177117705
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9404737051079582
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9347764948690809
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9344422654124163
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9409401435783987
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9344930613810464
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9401495977865888
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9351915636341198
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9410763228038233
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9412149536980348
+  },
+  {
+    "true_class": "Disciplinary / HR Case",
+    "predicted_class": "Disciplinary / HR Case",
+    "calibrated_score": 0.9344036405152257
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9417865927969199
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9424904616705735
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9391084679244515
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.938103881693114
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9401986181322768
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9418549836894397
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9407643565183029
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9382146855222573
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9395367509993484
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9401545050384034
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9371454900111041
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9372340990551681
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9413343486879994
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9417887648142749
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9378128809766441
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.941116477934424
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9390587351535625
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9376457927918608
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9378248860767047
+  },
+  {
+    "true_class": "Employment Tribunal Notice",
+    "predicted_class": "Employment Tribunal Notice",
+    "calibrated_score": 0.9412720098725444
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.938445745017032
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.940111704837741
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9371779238399475
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9364439741304285
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9365569338744171
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9370919128525251
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9380875742742238
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9372026930842194
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9378536015295891
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9380965825445535
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9403402429446273
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9368392461797128
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9385743523229578
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9375278288757352
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9396581407376049
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9371410682332713
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9371318689827633
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9380833343064744
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9381900029677015
+  },
+  {
+    "true_class": "Client Onboarding / KYC",
+    "predicted_class": "Client Onboarding / KYC",
+    "calibrated_score": 0.9367618445519446
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9424610486006959
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9425363156465061
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.937850051890079
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9431648066206539
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9343243379802745
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9431447385332209
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9367273338891129
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9422905826638948
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9354188361264202
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9433081546397772
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9437975345826881
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9436153144458235
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9377222517746462
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9347473608619759
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9440880966545988
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9434982558650387
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9386348015023784
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9422042557840241
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9374218419327963
+  },
+  {
+    "true_class": "Insurance Certificate",
+    "predicted_class": "Insurance Certificate",
+    "calibrated_score": 0.9339799752883401
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9355691435783948
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9371050851966475
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9365016673401707
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9389725306628349
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9353423223158446
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9362625382060875
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9351633552048343
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9349686840676817
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9358666731124508
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9348967892685967
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9340941537284622
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9404558017060809
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9388727812193588
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9379429087985554
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9398639510451277
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9377883586397756
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9408289842580082
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9374255055401159
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9403331091132067
+  },
+  {
+    "true_class": "Supplier Agreement",
+    "predicted_class": "Supplier Agreement",
+    "calibrated_score": 0.9389460274165312
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.926262704963148
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.9242053312475642
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.9432192630044117
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.9428968669565669
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.9181716272047034
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.940186731109679
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.9288204805123172
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.9394324871674771
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.9191131450087895
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.9411672934781447
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.9398505025499265
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.9235313541733738
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.9179647301508229
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.924910149693938
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.9268609405868167
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.9202412803133783
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.9273521535247868
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.9385422218017034
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.9214137002133705
+  },
+  {
+    "true_class": "General Correspondence",
+    "predicted_class": "General Correspondence",
+    "calibrated_score": 0.9276635988033156
+  }
+]
