@@ -17,8 +17,7 @@ const EMAIL_RE = /[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/gi;
 const UK_PHONE_RE =
   /(?<!\d)(\+44[\s\-]?\d{2,4}[\s\-]?\d{3,4}[\s\-]?\d{3,4}|0\d{3,4}[\s\-]?\d{3,4}[\s\-]?\d{3,4})(?!\d)/gi;
 const UK_NI_RE = /\b[A-CEGHJ-PR-TW-Z]{2}\s?\d{2}\s?\d{2}\s?\d{2}\s?[A-D]\b/gi;
-const UK_POSTCODE_RE =
-  /\b[A-Z]{1,2}\d{1,2}[A-Z]?\s?\d[A-Z]{2}\b/gi;
+const UK_POSTCODE_RE = /\b[A-Z]{1,2}\d{1,2}[A-Z]?\s?\d[A-Z]{2}\b/gi;
 const CURRENCY_RE =
   /£\s*[\d,]+(?:\.\d{2})?|\$\s*[\d,]+(?:\.\d{2})?|\b\d{1,3}(?:,\d{3})*(?:\.\d{2})?\s*(?:GBP|USD|EUR)\b/gi;
 
@@ -42,36 +41,63 @@ export function redactObject(obj: Record<string, unknown>): Record<string, unkno
 
 // ── Langfuse client bootstrap ──────────────────────────────────────────────
 
+/** Trim and return the env var, or undefined if blank/unset. */
+function envTrimmed(key: string): string | undefined {
+  const val = process.env[key]?.trim();
+  return val || undefined;
+}
+
 function isEnabled(): boolean {
-  return Boolean(
-    process.env.LANGFUSE_PUBLIC_KEY && process.env.LANGFUSE_SECRET_KEY
-  );
+  return Boolean(envTrimmed("LANGFUSE_PUBLIC_KEY") && envTrimmed("LANGFUSE_SECRET_KEY"));
 }
 
 type LangfuseClient = import("langfuse").Langfuse;
 
 let _client: LangfuseClient | null = null;
 
-function getClient(): LangfuseClient | null {
+/** Exported for testing — resets the singleton so tests can re-initialise. */
+export function resetClient(): void {
+  _client = null;
+}
+
+export function getClient(): LangfuseClient | null {
   if (!isEnabled()) return null;
   if (_client) return _client;
-  // Lazy import so the module loads cleanly when keys are absent
+
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { Langfuse } = require("langfuse") as typeof import("langfuse");
-  _client = new Langfuse({
-    publicKey: process.env.LANGFUSE_PUBLIC_KEY!,
-    secretKey: process.env.LANGFUSE_SECRET_KEY!,
-    baseUrl: process.env.LANGFUSE_BASE_URL ?? "https://cloud.langfuse.com",
-    // Flush manually in every handler — do not rely on background timer
-    // (Vercel serverless functions freeze between requests)
-    flushAt: 1,
-    flushInterval: 0,
-  });
+  try {
+    const client = new Langfuse({
+      publicKey: envTrimmed("LANGFUSE_PUBLIC_KEY")!,
+      secretKey: envTrimmed("LANGFUSE_SECRET_KEY")!,
+      baseUrl:
+        envTrimmed("LANGFUSE_BASE_URL") ?? "https://cloud.langfuse.com",
+      // Batch all spans/scores for one request into a single POST on flush.
+      // flushAt=50 means up to 50 items buffer; since we call flushAsync()
+      // manually in every handler's finally block, the buffer drains fully
+      // before the Vercel function freezes.
+      flushAt: 50,
+      flushInterval: 0,
+    });
+
+    // Surface 401/404/network errors in Vercel runtime logs.
+    // Never log key values — the error object itself is safe to print.
+    client.on("error", (err: unknown) => {
+      console.error("[langfuse] error:", err);
+    });
+
+    _client = client;
+  } catch (err) {
+    // Malformed env var or SDK init failure — log and fail open.
+    console.error("[langfuse] init failed:", err);
+    return null;
+  }
+
   return _client;
 }
 
 /** Flush with a timeout guard so tracing never breaches the API SLA. */
-export async function flush(timeoutMs = 1500): Promise<void> {
+export async function flush(timeoutMs = 3000): Promise<void> {
   const lf = getClient();
   if (!lf) return;
   try {
@@ -130,7 +156,9 @@ export function startTrace(params: {
         id: trace_id,
         name: params.name,
         tags: params.tags,
-        metadata: params.metadata ? redactObject(params.metadata as Record<string, unknown>) : undefined,
+        metadata: params.metadata
+          ? redactObject(params.metadata as Record<string, unknown>)
+          : undefined,
       });
     } catch {
       // fail-open
@@ -142,7 +170,6 @@ export function startTrace(params: {
     langfuse_enabled,
 
     span({ name, input }: SpanParams): SpanHandle {
-      const t0 = performance.now();
       let lfSpan: ReturnType<NonNullable<typeof lfTrace>["span"]> | null = null;
       if (lfTrace) {
         try {
