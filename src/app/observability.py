@@ -163,8 +163,8 @@ def get_tracer(settings: Settings | None = None) -> NoOpTracer | LangfuseTracer:
         "public_key": public_value,
         "secret_key": secret_value,
     }
-    if settings.langfuse_host:
-        kwargs["host"] = settings.langfuse_host
+    if settings.langfuse_base_url:
+        kwargs["host"] = settings.langfuse_base_url
     try:
         client = Langfuse(**kwargs)
     except Exception:
