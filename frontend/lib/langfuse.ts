@@ -1,9 +1,15 @@
 /**
- * Langfuse tracing wrapper — fail-open, PII-redacted.
+ * Langfuse tracing wrapper — direct Batch Ingestion API, fail-open, PII-redacted.
  *
- * Reads LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, LANGFUSE_BASE_URL from env.
- * When keys are absent (local dev, CI) every call no-ops silently and a local
- * trace_id is still generated so callers never need to branch on presence.
+ * Bypasses the langfuse Node SDK entirely and POSTs directly to
+ *   POST ${baseUrl}/api/public/ingestion
+ * using Basic auth (publicKey:secretKey) and AbortSignal.timeout(3000).
+ *
+ * This avoids the SDK's internal dynamic import() which hangs on
+ * Node 20+ Vercel serverless runtimes with flushAsync().
+ *
+ * Public interface is unchanged — callers (pipeline.ts, decide/route.ts)
+ * require no modifications.
  *
  * PII is stripped from ALL metadata / snippets before they reach Langfuse.
  * Raw document text is NEVER sent.
@@ -31,7 +37,9 @@ export function redactPii(text: string): string {
 }
 
 /** Redact all string values in a plain object (1 level deep). */
-export function redactObject(obj: Record<string, unknown>): Record<string, unknown> {
+export function redactObject(
+  obj: Record<string, unknown>
+): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(obj)) {
     out[k] = typeof v === "string" ? redactPii(v) : v;
@@ -39,76 +47,37 @@ export function redactObject(obj: Record<string, unknown>): Record<string, unkno
   return out;
 }
 
-// ── Langfuse client bootstrap ──────────────────────────────────────────────
+// ── Config ─────────────────────────────────────────────────────────────────
 
-/** Trim and return the env var, or undefined if blank/unset. */
+/** Trim the env var; return undefined when blank/unset. */
 function envTrimmed(key: string): string | undefined {
   const val = process.env[key]?.trim();
   return val || undefined;
 }
 
-function isEnabled(): boolean {
-  return Boolean(envTrimmed("LANGFUSE_PUBLIC_KEY") && envTrimmed("LANGFUSE_SECRET_KEY"));
+function getConfig(): {
+  enabled: boolean;
+  publicKey: string;
+  secretKey: string;
+  baseUrl: string;
+} {
+  const publicKey = envTrimmed("LANGFUSE_PUBLIC_KEY") ?? "";
+  const secretKey = envTrimmed("LANGFUSE_SECRET_KEY") ?? "";
+  const enabled = Boolean(publicKey && secretKey);
+  const rawUrl =
+    envTrimmed("LANGFUSE_BASE_URL") ?? "https://cloud.langfuse.com";
+  const baseUrl = rawUrl.replace(/\/+$/, ""); // strip trailing slashes
+  return { enabled, publicKey, secretKey, baseUrl };
 }
 
-type LangfuseClient = import("langfuse").Langfuse;
+// ── Langfuse batch ingestion event shapes ──────────────────────────────────
 
-let _client: LangfuseClient | null = null;
-
-/** Exported for testing — resets the singleton so tests can re-initialise. */
-export function resetClient(): void {
-  _client = null;
-}
-
-export function getClient(): LangfuseClient | null {
-  if (!isEnabled()) return null;
-  if (_client) return _client;
-
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { Langfuse } = require("langfuse") as typeof import("langfuse");
-  try {
-    const client = new Langfuse({
-      publicKey: envTrimmed("LANGFUSE_PUBLIC_KEY")!,
-      secretKey: envTrimmed("LANGFUSE_SECRET_KEY")!,
-      baseUrl:
-        envTrimmed("LANGFUSE_BASE_URL") ?? "https://cloud.langfuse.com",
-      // Batch all spans/scores for one request into a single POST on flush.
-      // flushAt=50 means up to 50 items buffer; since we call flushAsync()
-      // manually in every handler's finally block, the buffer drains fully
-      // before the Vercel function freezes.
-      flushAt: 50,
-      flushInterval: 0,
-    });
-
-    // Surface 401/404/network errors in Vercel runtime logs.
-    // Never log key values — the error object itself is safe to print.
-    client.on("error", (err: unknown) => {
-      console.error("[langfuse] error:", err);
-    });
-
-    _client = client;
-  } catch (err) {
-    // Malformed env var or SDK init failure — log and fail open.
-    console.error("[langfuse] init failed:", err);
-    return null;
-  }
-
-  return _client;
-}
-
-/** Flush with a timeout guard so tracing never breaches the API SLA. */
-export async function flush(timeoutMs = 3000): Promise<void> {
-  const lf = getClient();
-  if (!lf) return;
-  try {
-    await Promise.race([
-      lf.flushAsync(),
-      new Promise<void>((resolve) => setTimeout(resolve, timeoutMs)),
-    ]);
-  } catch {
-    // Tracing failures are silent — never surface to callers
-  }
-}
+type IngestionEvent = {
+  id: string;
+  type: "trace-create" | "span-create" | "score-create";
+  timestamp: string;
+  body: Record<string, unknown>;
+};
 
 // ── Trace + span helpers ───────────────────────────────────────────────────
 
@@ -138,7 +107,7 @@ type ScoreParams = {
 
 /**
  * Start a Langfuse trace. Returns a TraceHandle that is safe to use even
- * when Langfuse is disabled (all methods no-op).
+ * when Langfuse is disabled (all methods no-op, trace_id still generated).
  */
 export function startTrace(params: {
   name: string;
@@ -146,23 +115,29 @@ export function startTrace(params: {
   metadata?: Record<string, unknown>;
 }): TraceHandle {
   const trace_id = crypto.randomUUID();
-  const langfuse_enabled = isEnabled();
-  const lf = getClient();
+  const { enabled, publicKey, secretKey, baseUrl } = getConfig();
+  const langfuse_enabled = enabled;
 
-  let lfTrace: ReturnType<LangfuseClient["trace"]> | null = null;
-  if (lf) {
-    try {
-      lfTrace = lf.trace({
+  const batch: IngestionEvent[] = [];
+  const now = new Date().toISOString();
+
+  if (enabled) {
+    // Buffer the trace-create event immediately
+    const redactedMeta = params.metadata
+      ? redactObject(params.metadata)
+      : undefined;
+    batch.push({
+      id: crypto.randomUUID(),
+      type: "trace-create",
+      timestamp: now,
+      body: {
         id: trace_id,
         name: params.name,
         tags: params.tags,
-        metadata: params.metadata
-          ? redactObject(params.metadata as Record<string, unknown>)
-          : undefined,
-      });
-    } catch {
-      // fail-open
-    }
+        metadata: redactedMeta,
+        timestamp: now,
+      },
+    });
   }
 
   return {
@@ -170,44 +145,104 @@ export function startTrace(params: {
     langfuse_enabled,
 
     span({ name, input }: SpanParams): SpanHandle {
-      let lfSpan: ReturnType<NonNullable<typeof lfTrace>["span"]> | null = null;
-      if (lfTrace) {
-        try {
-          lfSpan = lfTrace.span({
-            name,
-            input: input ? redactObject(input) : undefined,
-          });
-        } catch {
-          // fail-open
-        }
-      }
+      const spanId = crypto.randomUUID();
+      const startTime = new Date().toISOString();
+      const redactedInput = input ? redactObject(input) : undefined;
+
       return {
         end(output?: Record<string, unknown>) {
-          if (lfSpan) {
-            try {
-              lfSpan.end({
-                output: output ? redactObject(output) : undefined,
-              });
-            } catch {
-              // fail-open
-            }
-          }
+          if (!enabled) return;
+          const endTime = new Date().toISOString();
+          batch.push({
+            id: crypto.randomUUID(),
+            type: "span-create",
+            timestamp: endTime,
+            body: {
+              id: spanId,
+              traceId: trace_id,
+              name,
+              startTime,
+              endTime,
+              input: redactedInput,
+              output: output ? redactObject(output) : undefined,
+            },
+          });
         },
       };
     },
 
     score({ name, value, comment }: ScoreParams) {
-      if (lfTrace) {
-        try {
-          lfTrace.score({ name, value, comment });
-        } catch {
-          // fail-open
-        }
-      }
+      if (!enabled) return;
+      batch.push({
+        id: crypto.randomUUID(),
+        type: "score-create",
+        timestamp: new Date().toISOString(),
+        body: {
+          id: crypto.randomUUID(),
+          traceId: trace_id,
+          name,
+          value,
+          comment,
+        },
+      });
     },
 
     async finish() {
-      await flush();
+      if (!enabled || batch.length === 0) return;
+
+      const authHeader =
+        "Basic " +
+        Buffer.from(`${publicKey}:${secretKey}`).toString("base64");
+
+      try {
+        const res = await fetch(`${baseUrl}/api/public/ingestion`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: authHeader,
+          },
+          body: JSON.stringify({ batch }),
+          signal: AbortSignal.timeout(3000),
+        });
+
+        if (!res.ok) {
+          // Log status and a safe snippet of the response body — never log keys
+          const snippet = (await res.text()).slice(0, 300);
+          console.error("[langfuse] ingestion HTTP", res.status, snippet);
+          return;
+        }
+
+        // 207 Multi-Status — check for partial errors
+        if (res.status === 207) {
+          try {
+            const json = await res.json();
+            if (Array.isArray(json.errors) && json.errors.length > 0) {
+              console.error(
+                "[langfuse] ingestion partial errors:",
+                JSON.stringify(json.errors).slice(0, 300)
+              );
+            }
+          } catch {
+            // Malformed 207 body — ignore
+          }
+        }
+      } catch (err) {
+        // Network / timeout / AbortError — log and fail open
+        // Never surface to callers, never log key values
+        console.error("[langfuse] ingestion failed:", err);
+      }
     },
   };
+}
+
+// ── Compatibility exports ───────────────────────────────────────────────────
+// resetClient() was used by tests to reset the SDK singleton.
+// The direct-fetch implementation has no singleton, so this is a no-op.
+// Kept so test files that import it still compile.
+export function resetClient(): void {}
+
+// getClient() was exported for testing. No longer meaningful without the SDK,
+// but kept so test files that import it still compile.
+export function getClient(): null {
+  return null;
 }
