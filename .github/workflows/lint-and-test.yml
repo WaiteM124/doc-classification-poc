@@ -43,6 +43,9 @@ jobs:
       - name: Install frontend dependencies
         run: cd frontend && npm ci
 
+      - name: Frontend unit tests (Langfuse wrapper + redactPii)
+        run: cd frontend && npx jest --no-coverage
+
       - name: Frontend typecheck + production build
         run: cd frontend && npx next build
         env:

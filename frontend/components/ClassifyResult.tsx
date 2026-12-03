@@ -4,6 +4,39 @@ import type { ClassifyResponse } from "@/lib/api";
 import { Badge, Card } from "./ui";
 import { PipelineStepper } from "./PipelineStepper";
 
+function TraceIdPill({ traceId, enabled }: { traceId: string; enabled: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const short = traceId.slice(0, 8) + "…";
+  const copy = () => {
+    navigator.clipboard.writeText(traceId).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
+  };
+  return (
+    <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+      <span
+        className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+          enabled
+            ? "bg-violet-50 border-violet-200 text-violet-700"
+            : "bg-gray-50 border-gray-200 text-gray-400"
+        }`}
+      >
+        <span className={`w-1.5 h-1.5 rounded-full ${enabled ? "bg-violet-500" : "bg-gray-300"}`} />
+        {enabled ? "Langfuse: Live" : "Langfuse: Local"}
+      </span>
+      <button
+        onClick={copy}
+        title="Copy trace ID"
+        className="inline-flex items-center gap-1 text-[10px] font-mono text-gray-400 hover:text-gray-600 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-full px-2 py-0.5 transition-colors"
+      >
+        trace {short}
+        <span className="ml-0.5">{copied ? "✓" : "⎘"}</span>
+      </button>
+    </div>
+  );
+}
+
 export function ClassifyResult({
   result,
   onReplay,
@@ -48,6 +81,9 @@ export function ClassifyResult({
           </div>
         )}
       </div>
+
+      {/* Trace ID + Langfuse badge */}
+      <TraceIdPill traceId={result.trace_id ?? "local"} enabled={result.langfuse_enabled ?? false} />
 
       {/* Confidence bars */}
       {result.top2.length > 0 && (

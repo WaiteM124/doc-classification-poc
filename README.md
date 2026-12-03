@@ -120,6 +120,31 @@ Set `NEXT_PUBLIC_API_URL=http://localhost:8000` only if you want the frontend to
 
 ---
 
+## Langfuse tracing
+
+The pipeline emits structured traces to [Langfuse](https://langfuse.com) when `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` are set. When keys are absent (CI, local dev) all calls no-op silently — `trace_id` is still returned in every `/api/classify` response.
+
+**PII is stripped before any data reaches Langfuse.** The `redactPii` function masks emails, UK phone numbers, UK National Insurance numbers, postcodes, and currency amounts. Raw document text is never sent.
+
+Each document classification emits:
+- One **trace** (`document-classification`, tagged with predicted class, routing decision, tier)
+- Child **spans** for `extract`, `tier1_classify`, `calibrate`, `tier2_escalate` (when triggered), `policy_gate`, `route`
+- **Scores**: `calibrated_confidence` (float) and `auto_routed` (1/0)
+
+Human Review Queue decisions emit a `human-review-feedback` trace with a `human_verified` score (1 for confirm, 0 for override).
+
+Environment variables (never commit real keys):
+
+```
+LANGFUSE_PUBLIC_KEY=pk-lf-...
+LANGFUSE_SECRET_KEY=sk-lf-...
+LANGFUSE_BASE_URL=https://cloud.langfuse.com   # EU default; change for self-hosted
+```
+
+The Live Triage card shows a compact **Trace ID** pill (copy button) and a **Langfuse: Live / Local** badge so it's immediately visible in a demo.
+
+---
+
 ## CI
 
 | Workflow | What it does |
