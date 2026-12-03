@@ -1,15 +1,12 @@
 /**
- * Langfuse tracing wrapper — direct Batch Ingestion API, fail-open, PII-redacted.
+ * Langfuse v4 tracing wrapper — OTLP HTTP/JSON + v4 scores, fail-open, PII-redacted.
  *
- * Bypasses the langfuse Node SDK entirely and POSTs directly to
- *   POST ${baseUrl}/api/public/ingestion
- * using Basic auth (publicKey:secretKey) and AbortSignal.timeout(3000).
+ * Traces/spans → POST ${baseUrl}/api/public/otel/v1/traces
+ *   header: x-langfuse-ingestion-version: 4
+ * Scores      → POST ${baseUrl}/api/public/scores  (one per score, Promise.allSettled)
  *
- * This avoids the SDK's internal dynamic import() which hangs on
- * Node 20+ Vercel serverless runtimes with flushAsync().
- *
- * Public interface is unchanged — callers (pipeline.ts, decide/route.ts)
- * require no modifications.
+ * Zero SDK dependency. Public interface is unchanged — callers (pipeline.ts,
+ * decide/route.ts) require no modifications.
  *
  * PII is stripped from ALL metadata / snippets before they reach Langfuse.
  * Raw document text is NEVER sent.
@@ -49,7 +46,6 @@ export function redactObject(
 
 // ── Config ─────────────────────────────────────────────────────────────────
 
-/** Trim the env var; return undefined when blank/unset. */
 function envTrimmed(key: string): string | undefined {
   const val = process.env[key]?.trim();
   return val || undefined;
@@ -64,19 +60,60 @@ function getConfig(): {
   const publicKey = envTrimmed("LANGFUSE_PUBLIC_KEY") ?? "";
   const secretKey = envTrimmed("LANGFUSE_SECRET_KEY") ?? "";
   const enabled = Boolean(publicKey && secretKey);
-  const rawUrl =
-    envTrimmed("LANGFUSE_BASE_URL") ?? "https://cloud.langfuse.com";
-  const baseUrl = rawUrl.replace(/\/+$/, ""); // strip trailing slashes
+  const rawUrl = envTrimmed("LANGFUSE_BASE_URL") ?? "https://cloud.langfuse.com";
+  const baseUrl = rawUrl.replace(/\/+$/, "");
   return { enabled, publicKey, secretKey, baseUrl };
 }
 
-// ── Langfuse batch ingestion event shapes ──────────────────────────────────
+// ── OTLP helpers ───────────────────────────────────────────────────────────
 
-type IngestionEvent = {
-  id: string;
-  type: "trace-create" | "span-create" | "score-create";
-  timestamp: string;
-  body: Record<string, unknown>;
+/** Current time as nanosecond string (OTLP timeUnixNano).
+ * Avoids BigInt literal for ES2017 target compatibility.
+ * Date.now() gives milliseconds; multiply by 1,000,000 to get nanoseconds.
+ * We use string arithmetic to stay exact without BigInt syntax.
+ */
+function nowNano(): string {
+  // Date.now() is ms; pad to nanoseconds by appending 6 zeros
+  return String(Date.now()) + "000000";
+}
+
+/** W3C/OTLP-valid 32-char lowercase hex traceId. */
+function newTraceId(): string {
+  return crypto.randomBytes(16).toString("hex");
+}
+
+/** OTLP-valid 16-char lowercase hex spanId. */
+function newSpanId(): string {
+  return crypto.randomBytes(8).toString("hex");
+}
+
+/** Build an OTLP KeyValue `{ stringValue }` attribute. */
+function strAttr(key: string, value: string): OtlpAttr {
+  return { key, value: { stringValue: value } };
+}
+
+type OtlpAttrValue =
+  | { stringValue: string }
+  | { arrayValue: { values: { stringValue: string }[] } };
+
+type OtlpAttr = { key: string; value: OtlpAttrValue };
+
+/** Convert a PII-redacted metadata object to OTLP attributes. */
+function metaAttrs(meta: Record<string, unknown>, prefix: string): OtlpAttr[] {
+  return Object.entries(meta).map(([k, v]) =>
+    strAttr(`${prefix}.${k}`, typeof v === "string" ? v : JSON.stringify(v))
+  );
+}
+
+type OtlpSpan = {
+  traceId: string;
+  spanId: string;
+  parentSpanId?: string;
+  name: string;
+  kind: number;
+  startTimeUnixNano: string;
+  endTimeUnixNano: string;
+  attributes: OtlpAttr[];
 };
 
 // ── Trace + span helpers ───────────────────────────────────────────────────
@@ -84,88 +121,72 @@ type IngestionEvent = {
 export type TraceHandle = {
   trace_id: string;
   langfuse_enabled: boolean;
-  /** Call within try/finally before returning the HTTP response. */
   finish: () => Promise<void>;
   span: (params: SpanParams) => SpanHandle;
   score: (params: ScoreParams) => void;
 };
 
-type SpanHandle = {
-  end: (output?: Record<string, unknown>) => void;
-};
+type SpanHandle = { end: (output?: Record<string, unknown>) => void };
+type SpanParams = { name: string; input?: Record<string, unknown> };
+type ScoreParams = { name: string; value: number; comment?: string };
 
-type SpanParams = {
-  name: string;
-  input?: Record<string, unknown>;
-};
+type BufferedScore = { name: string; value: number; comment?: string };
 
-type ScoreParams = {
-  name: string;
-  value: number;
-  comment?: string;
-};
-
-/**
- * Start a Langfuse trace. Returns a TraceHandle that is safe to use even
- * when Langfuse is disabled (all methods no-op, trace_id still generated).
- */
 export function startTrace(params: {
   name: string;
   tags?: string[];
   metadata?: Record<string, unknown>;
 }): TraceHandle {
-  const trace_id = crypto.randomUUID();
+  // Always generate IDs — trace_id is returned even when disabled
+  const trace_id = newTraceId();
+  const rootSpanId = newSpanId();
+  const traceStartNano = nowNano();
+
   const { enabled, publicKey, secretKey, baseUrl } = getConfig();
   const langfuse_enabled = enabled;
 
-  const batch: IngestionEvent[] = [];
-  const now = new Date().toISOString();
-
-  if (enabled) {
-    // Buffer the trace-create event immediately
-    const redactedMeta = params.metadata
-      ? redactObject(params.metadata)
-      : undefined;
-    batch.push({
-      id: crypto.randomUUID(),
-      type: "trace-create",
-      timestamp: now,
-      body: {
-        id: trace_id,
-        name: params.name,
-        tags: params.tags,
-        metadata: redactedMeta,
-        timestamp: now,
-      },
-    });
-  }
+  const childSpans: OtlpSpan[] = [];
+  const scores: BufferedScore[] = [];
 
   return {
     trace_id,
     langfuse_enabled,
 
     span({ name, input }: SpanParams): SpanHandle {
-      const spanId = crypto.randomUUID();
-      const startTime = new Date().toISOString();
+      const spanId = newSpanId();
+      const startNano = nowNano();
       const redactedInput = input ? redactObject(input) : undefined;
 
       return {
         end(output?: Record<string, unknown>) {
           if (!enabled) return;
-          const endTime = new Date().toISOString();
-          batch.push({
-            id: crypto.randomUUID(),
-            type: "span-create",
-            timestamp: endTime,
-            body: {
-              id: spanId,
-              traceId: trace_id,
-              name,
-              startTime,
-              endTime,
-              input: redactedInput,
-              output: output ? redactObject(output) : undefined,
-            },
+          const endNano = nowNano();
+          const attrs: OtlpAttr[] = [
+            strAttr("langfuse.observation.type", "span"),
+            strAttr("langfuse.trace.name", params.name),
+          ];
+          if (redactedInput) {
+            attrs.push(
+              strAttr("langfuse.observation.input", JSON.stringify(redactedInput))
+            );
+          }
+          if (output) {
+            attrs.push(
+              strAttr(
+                "langfuse.observation.output",
+                JSON.stringify(redactObject(output))
+              )
+            );
+          }
+          childSpans.push({
+            traceId: trace_id,
+            spanId,
+            parentSpanId: rootSpanId,
+            name,
+            kind: 1,
+            startTimeUnixNano: startNano,
+            endTimeUnixNano: endNano,
+            attributes: attrs,
           });
         },
       };
@@ -173,76 +194,112 @@ export function startTrace(params: {
 
     score({ name, value, comment }: ScoreParams) {
       if (!enabled) return;
-      batch.push({
-        id: crypto.randomUUID(),
-        type: "score-create",
-        timestamp: new Date().toISOString(),
-        body: {
-          id: crypto.randomUUID(),
-          traceId: trace_id,
-          name,
-          value,
-          comment,
-        },
-      });
+      scores.push({ name, value, comment });
     },
 
     async finish() {
-      if (!enabled || batch.length === 0) return;
+      if (!enabled) return;
 
       const authHeader =
-        "Basic " +
-        Buffer.from(`${publicKey}:${secretKey}`).toString("base64");
+        "Basic " + Buffer.from(`${publicKey}:${secretKey}`).toString("base64");
+      const endNano = nowNano();
 
+      // ── Build root span ──────────────────────────────────────────────────
+      const rootAttrs: OtlpAttr[] = [
+        strAttr("langfuse.trace.name", params.name),
+        strAttr("langfuse.observation.type", "span"),
+      ];
+      if (params.tags && params.tags.length > 0) {
+        rootAttrs.push({
+          key: "langfuse.trace.tags",
+          value: {
+            arrayValue: {
+              values: params.tags.map((t) => ({ stringValue: t })),
+            },
+          },
+        });
+      }
+      if (params.metadata) {
+        const redactedMeta = redactObject(params.metadata);
+        rootAttrs.push(...metaAttrs(redactedMeta, "langfuse.trace.metadata"));
+      }
+
+      const rootSpan: OtlpSpan = {
+        traceId: trace_id,
+        spanId: rootSpanId,
+        name: params.name,
+        kind: 1,
+        startTimeUnixNano: traceStartNano,
+        endTimeUnixNano: endNano,
+        attributes: rootAttrs,
+      };
+
+      const otlpBody = {
+        resourceSpans: [
+          {
+            resource: {
+              attributes: [
+                strAttr("service.name", "doc-classification-poc"),
+              ],
+            },
+            scopeSpans: [
+              {
+                scope: { name: "doc-classification-poc" },
+                spans: [rootSpan, ...childSpans],
+              },
+            ],
+          },
+        ],
+      };
+
+      // ── POST OTLP traces ─────────────────────────────────────────────────
       try {
-        const res = await fetch(`${baseUrl}/api/public/ingestion`, {
+        const res = await fetch(`${baseUrl}/api/public/otel/v1/traces`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Authorization: authHeader,
+            "x-langfuse-ingestion-version": "4",
           },
-          body: JSON.stringify({ batch }),
+          body: JSON.stringify(otlpBody),
           signal: AbortSignal.timeout(3000),
         });
-
         if (!res.ok) {
-          // Log status and a safe snippet of the response body — never log keys
           const snippet = (await res.text()).slice(0, 300);
-          console.error("[langfuse] ingestion HTTP", res.status, snippet);
-          return;
-        }
-
-        // 207 Multi-Status — check for partial errors
-        if (res.status === 207) {
-          try {
-            const json = await res.json();
-            if (Array.isArray(json.errors) && json.errors.length > 0) {
-              console.error(
-                "[langfuse] ingestion partial errors:",
-                JSON.stringify(json.errors).slice(0, 300)
-              );
-            }
-          } catch {
-            // Malformed 207 body — ignore
-          }
+          console.error("[langfuse] otel HTTP", res.status, snippet);
         }
       } catch (err) {
-        // Network / timeout / AbortError — log and fail open
-        // Never surface to callers, never log key values
-        console.error("[langfuse] ingestion failed:", err);
+        console.error("[langfuse] otel failed:", err);
+      }
+
+      // ── POST scores (parallel, independent of trace result) ───────────────
+      if (scores.length > 0) {
+        await Promise.allSettled(
+          scores.map(async ({ name, value, comment }) => {
+            try {
+              const res = await fetch(`${baseUrl}/api/public/scores`, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: authHeader,
+                },
+                body: JSON.stringify({ traceId: trace_id, name, value, comment }),
+                signal: AbortSignal.timeout(3000),
+              });
+              if (!res.ok) {
+                const snippet = (await res.text()).slice(0, 300);
+                console.error("[langfuse] score HTTP", res.status, snippet);
+              }
+            } catch (err) {
+              console.error("[langfuse] score failed:", err);
+            }
+          })
+        );
       }
     },
   };
 }
 
-// ── Compatibility exports ───────────────────────────────────────────────────
-// resetClient() was used by tests to reset the SDK singleton.
-// The direct-fetch implementation has no singleton, so this is a no-op.
-// Kept so test files that import it still compile.
+// ── Compatibility stubs ─────────────────────────────────────────────────────
 export function resetClient(): void {}
-
-// getClient() was exported for testing. No longer meaningful without the SDK,
-// but kept so test files that import it still compile.
-export function getClient(): null {
-  return null;
-}
+export function getClient(): null { return null; }
