@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     ocr_provider: str = "offline"
     langfuse_public_key: SecretStr | None = None
     langfuse_secret_key: SecretStr | None = None
-    langfuse_host: str | None = None
+    langfuse_base_url: str | None = None
     aws_region: str | None = None
     aws_account_id: str | None = Field(default=None, description="Use <ACCOUNT_ID> in examples.")
     database_url: SecretStr | None = None
@@ -43,7 +43,7 @@ class Settings(BaseSettings):
         "langfuse_public_key",
         "langfuse_secret_key",
         "database_url",
-        "langfuse_host",
+        "langfuse_base_url",
         "aws_region",
         "aws_account_id",
         mode="before",

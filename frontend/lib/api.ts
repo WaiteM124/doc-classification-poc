@@ -21,6 +21,10 @@ export interface ClassifyResponse {
   duplicate_prevented: boolean;
   latency_ms: number;
   log_snippet: string;
+  /** Langfuse trace ID — always present, even when tracing is disabled (local UUID). */
+  trace_id: string;
+  /** Whether Langfuse is active for this request. */
+  langfuse_enabled: boolean;
 }
 
 export interface BatchResult {
